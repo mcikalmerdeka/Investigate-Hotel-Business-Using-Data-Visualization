@@ -1,0 +1,17 @@
+table 'Market Segment'
+
+	column 'Market Segment'
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Market Segment]
+
+	column 'Segment Sort' = SWITCH('Market Segment'[Market Segment], "Online TA", 1, "Offline TA/TO", 2, "Groups", 3, "Direct", 4, "Corporate", 5, "Aviation", 6, "Complementary", 7, 8)
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+
+	partition 'Market Segment' = calculated
+		mode: import
+		source = SELECTCOLUMNS(DISTINCT('Bookings'[market_segment]), "Market Segment", 'Bookings'[market_segment])

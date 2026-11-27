@@ -1,0 +1,33 @@
+table 'Missing Values'
+
+	column Issue
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Issue]
+
+	column Rows
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Rows]
+
+	column Percent
+		dataType: double
+		formatString: 0.000%
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Percent]
+
+	column Sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sort]
+
+	partition 'Missing Values' = calculated
+		mode: import
+		source = DATATABLE("Issue", STRING, "Rows", INTEGER, "Percent", DOUBLE, "Sort", INTEGER, {{"Company", 112593, 0.9431, 1}, {"Agent", 16340, 0.1369, 2}, {"City", 488, 0.0041, 3}, {"Children", 4, 0.00003, 4}})

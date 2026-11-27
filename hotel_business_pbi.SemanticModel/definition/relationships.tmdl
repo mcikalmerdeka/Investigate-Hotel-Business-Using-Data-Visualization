@@ -1,0 +1,39 @@
+relationship Bookings_to_Month
+	crossFilteringBehavior: oneDirection
+	fromColumn: 'Bookings'.'arrival_month'
+	toColumn: 'Month'.'Month'
+
+relationship Bookings_to_Year
+	crossFilteringBehavior: oneDirection
+	fromColumn: 'Bookings'.'arrival_year'
+	toColumn: 'Year'.'Year'
+
+relationship Bookings_to_Hotel
+	crossFilteringBehavior: oneDirection
+	fromColumn: 'Bookings'.'hotel'
+	toColumn: 'Hotel'.'Hotel'
+
+relationship Bookings_to_MarketSegment
+	crossFilteringBehavior: oneDirection
+	fromColumn: 'Bookings'.'market_segment'
+	toColumn: 'Market Segment'.'Market Segment'
+
+relationship Bookings_to_CustomerType
+	crossFilteringBehavior: oneDirection
+	fromColumn: 'Bookings'.'customer_type'
+	toColumn: 'Customer Type'.'Customer Type'
+
+relationship Bookings_to_DepositType
+	crossFilteringBehavior: oneDirection
+	fromColumn: 'Bookings'.'deposit_type'
+	toColumn: 'Deposit Type'.'Deposit Type'
+
+relationship Bookings_to_StayBand
+	crossFilteringBehavior: oneDirection
+	fromColumn: 'Bookings'.'stay_band_key'
+	toColumn: 'Stay Band'.'Stay Band Key'
+
+relationship Bookings_to_LeadBand
+	crossFilteringBehavior: oneDirection
+	fromColumn: 'Bookings'.'lead_band_key'
+	toColumn: 'Lead Band'.'Lead Band Key'

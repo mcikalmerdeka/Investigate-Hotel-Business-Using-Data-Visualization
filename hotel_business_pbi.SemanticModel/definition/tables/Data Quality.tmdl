@@ -1,0 +1,26 @@
+table 'Data Quality'
+
+	column Metric
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Metric]
+
+	column Value
+		dataType: double
+		formatString: #,##0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+	column Sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sort]
+
+	partition 'Data Quality' = calculated
+		mode: import
+		source = DATATABLE("Metric", STRING, "Value", DOUBLE, "Sort", INTEGER, {{"Raw rows", 119390, 1}, {"Clean bookings", 118564, 2}, {"Rows excluded", 826, 3}, {"Duplicate rows retained", 33282, 4}, {"Source columns", 29, 5}})

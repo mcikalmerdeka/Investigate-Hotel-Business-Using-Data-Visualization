@@ -1,94 +1,213 @@
-# Investigate Hotel Business Using Data Visualization
+# Midnight Resort — Hotel Business Performance
 
-![Project Header](https://raw.githubusercontent.com/mcikalmerdeka/Investigate-Hotel-Business-Using-Data-Visualization/refs/heads/main/Assets/Project%20Header.jpg)
+A six-page Power BI dashboard that turns a bootcamp hotel-booking analysis into a decision-oriented story about demand seasonality and the cancellation leak.
 
-**This project originally came from an assignment after a data science bootcamp program that I attended. Which is why you can see there are several folders of tasks that contain instructions about business questions that must be answered based on data and my presentation file for each of them.**
+![Overview](Assets/powerbi/01-overview.png)
 
-## Project Description
+## At a glance
 
-- The hospitality industry encompasses businesses that provide accommodation for guests, including room reservations, meals, and other facilities. It can range from small to large enterprises, from one-star to five-star hotels. Success in this industry depends on factors such as location, service quality, and competitive pricing. The demand for comfortable and affordable accommodation makes the hotel business a viable option for entrepreneurs. It's important to understand the target market and the health of the hotel business to devise appropriate strategies and provide services and facilities tailored to their needs.
-- This project will analyze the hotel business by processing historical data to obtain information about hotel bookings, length of stay, and the time interval between booking and cancellation.
-- The dataset for this project can be found in `hotel_bookings_data.csv` file, contains booking information for a city hotel and a resort hotel, and includes information such as when the booking was made, length of stay, the number of adults, children, and/or babies, and the number of available parking spaces, among other things. All personally identifying information has been removed from the data.
+| Metric | Value |
+|---|---:|
+| Clean bookings | 118,564 |
+| Canceled bookings | 44,176 |
+| Cancellation rate | 37.3% |
+| Estimated room revenue | 42.7M |
+| Revenue at risk | 16.7M (39.2%) |
+| City Hotel cancellation | 41.9% |
+| Resort Hotel cancellation | 28.0% |
+| Average daily rate | 102.52 |
+| Average stay | 3.4 nights |
+| Average lead time | 104.5 days |
 
-Here is the initial walkthrough of the task:
+> Revenue is an estimate: `ADR × stay nights`. The source currency is not stated, so no currency symbol is used. Cancellation is `is_canceled = 1`.
 
-- `Task 1` explains the EDA (Exploratory Data Analysis) and initial preprocessing stages, including handling missing & invalid values, addressing duplicated rows, transforming and filtering data, and conducting basic statistical analysis to prepare the dataset for further investigation.
-- `Task 2` details the analysis comparing the number of hotel bookings each month based on hotel type (city hotel vs. resort hotel), helping to identify seasonal trends and booking patterns across different accommodation types.
-- `Task 3` explores the correlation between customer stay duration and hotel booking cancellation rates, examining whether longer or shorter planned stays are more likely to result in cancellations.
-- `Task 4` investigates whether the time interval between when a hotel booking is made and the customer's planned arrival date influences the cancellation rate of hotel reservations, providing insights into advance booking behaviors.
+## The six pages
 
-> For each task, the summary can be accessed in the presentation file and technical details can be accessed in the main `Investigate Hotel Business Using Data Visualization Code.ipynb` file.
+### 1. Overview — the leak in one screen
+**37% of bookings never arrive — 16.7M in room value at risk.**
 
-## Analysis and Findings
+Five KPI cards frame the problem; the monthly demand combo shows the seasonal rhythm; the lead-time chart previews the strongest driver; the segment chart ranks the risk; the navigation rail opens the five deeper pages.
 
-### Task 1: Data Cleansing & Preprocessing Analysis
+![Overview](Assets/powerbi/01-overview.png)
 
-Our data preparation involved careful cleaning and transformation of the hotel bookings dataset to ensure quality analysis. Key preprocessing steps included:
+### 2. Seasonality — demand is not flat
+**July demand runs double March — and August is the cancellation peak.**
 
-- Handling missing values in critical fields such as children, city, and agent information
-- Removing duplicate entries to prevent skewed results
-- Creating a "total_guests" column by summing adults, children, and babies for easier occupancy analysis
-- Calculating "stay_duration" by adding weekend and weekday nights to better analyze booking patterns
-- Converting categorical month names to numerical values for time-based analysis
+- July averages **5,852** bookings; March only **2,936** — a **2.0×** swing.
+- Cancellations peak in **August (41.6%)** and bottom in **March (30.7%)**.
+- ADR peaks in **October (140.75)** after the demand peak — pricing and occupancy do not align.
+- 2017 contributes 6 months, 2018 all 12, 2019 8; the monthly average divides by the years present.
 
-Through this preprocessing, we established a robust dataset with 118,564 valid hotel bookings spanning from 2017 to 2019 across city and resort hotels in Indonesia.
+![Seasonality](Assets/powerbi/02-seasonality.png)
 
-### Task 2: Monthly Hotel Booking Analysis Based On Hotel Type
+### 3. Stay Duration — longer stays are riskier, but rare
+**Stays of 15+ nights cancel 56% of the time — City Hotel reaches 77%.**
 
-The monthly booking pattern analysis revealed significant insights into seasonal trends and customer preferences:
+- Only **429** bookings stay 15+ nights (0.4%), but they cancel at **56.4%**.
+- City Hotel: **41.7%** at ≤1 week → **72.4%** at 15–21 nights → **87.2%** at 22+ nights.
+- Resort Hotel: **27.8%** at ≤1 week → **45.1%** at 15+ nights combined.
+- The 15+ sample is small; the chart and table show the counts so the tail is not overread.
 
-- **City Hotels vs. Resort Hotels**: City hotels consistently receive higher booking volumes than resort hotels throughout the year, with an average of 3,051 bookings per month compared to 1,522 for resort hotels.
-- **Seasonal Trends**: Both hotel types experience peak booking seasons during July-August and December, coinciding with major holiday periods. City hotels see their highest occupancy in July (11.18% of annual bookings), while Resort hotels peak in December (9.61%).
-- **Year-over-Year Growth**: Both hotel types showed booking growth from 2017 to 2019, with city hotels experiencing more significant increases, particularly in Q3 and Q4.
-- **Business Implications**: This seasonal pattern offers opportunities for strategic marketing and pricing. Hotels should implement dynamic pricing strategies during peak seasons (July-August and December) to maximize revenue, while offering promotional packages during low seasons (February-March) to stimulate demand. The consistent growth trend indicates a healthy market with expansion potential.
+![Stay Duration](Assets/powerbi/03-stay-duration.png)
 
-### Task 3: Impact Analysis Of Stay Duration On Hotel Bookings Cancellation Rates
+### 4. Lead Time — the strongest controllable driver
+**Book 11–13 months ahead and 68% of bookings cancel.**
 
-Our analysis of stay duration and cancellation rates revealed compelling patterns:
+- 32.1% of bookings are made within 30 days; they cancel at **18.8%**.
+- The 11–13 month band cancels at **67.6%** overall; City Hotel **77.6%**.
+- The risk curve is monotonic to 13 months, then flattens at **70.9%** for 14+ months.
+- Long-lead bookings are a small share of volume but a large share of preventable loss.
 
-- **Duration-Cancellation Correlation**: There is a strong positive correlation between stay duration and cancellation rates across both hotel types. The longer the planned stay, the higher the likelihood of cancellation.
-- **Hotel Type Differences**: City hotels experience significantly higher cancellation rates than resort hotels across all stay durations:
+![Lead Time](Assets/powerbi/04-lead-time.png)
 
-  - For stays ≤1 week: City hotels (41.70%) vs. Resort hotels (27.78%)
-  - For 2-week stays: City hotels (52.20%) vs. Resort hotels (28.92%)
-  - For 3-week stays: City hotels (72.38%) vs. Resort hotels (46.75%)
-  - For stays ≥4 weeks: City hotels (87.23%) vs. Resort hotels (42.59%)
-- **Critical Thresholds**: The cancellation rate increases dramatically for longer stays, with city hotels showing an alarming 87.23% cancellation rate for bookings of 4+ weeks.
-- **Business Recommendations**:
+### 5. Risk Segments — who cancels
+**Groups cancel 61% of the time; direct bookings just 16%.**
 
-  - Implement tiered deposit requirements based on stay duration, with higher deposits for longer stays
-  - Develop special incentives and loyalty benefits for guests booking extended stays to reduce cancellations
-  - For city hotels, investigate the underlying causes of their significantly higher cancellation rates (potentially related to business travel changes or competitive pricing)
-  - Consider flexible booking terms for longer stays while maintaining stricter policies for shorter stays
+- Groups: **61.2%** on 16.7% of bookings — the highest-volume risk segment.
+- Direct: **15.5%**; repeat guests: **15.7%** — loyalty and direct relationships are protective.
+- Zero special requests: **48.0%** cancellation vs **22.1%** with one or more.
+- Personal: **41.0%**; Contract: 31.1%; Family: 25.5%; Business: 10.2%.
+- **Non Refund** deposits show **99.4%** cancellation on 14,587 bookings — flagged as a policy/data artefact, not treated as causal.
 
-### Task 4: Impact Analysis Of Lead Time On Hotel Bookings Cancellation Rate
+![Risk Segments](Assets/powerbi/05-risk-segments.png)
 
-The analysis of lead time (time between booking and arrival) on cancellation rates yielded critical insights:
+### 6. Data & Method — what was cleaned and why
+**119,390 rows in, 118,564 bookings out.**
 
-- **Lead Time-Cancellation Relationship**: Both hotel types show a clear pattern where longer lead times correlate with higher cancellation rates. Short-notice bookings (≤1 month) have the lowest cancellation rates: City hotels (22.47%) and Resort hotels (13.11%).
-- **Critical Points**: The highest cancellation rates occur for bookings made 11-13 months in advance: City hotels (77.56%) and Resort hotels (41.15%). This suggests significant uncertainty in plans made roughly a year ahead.
-- **Hotel Type Comparison**: City hotels consistently show higher cancellation rates than resort hotels across all lead time segments, suggesting different customer behaviors or expectations.
-- **Strategic Implications**:
+- 826 rows excluded: 180 with no guests, 715 with zero nights, 1 negative ADR (with overlap).
+- 33,282 exact duplicate rows retained: the source has no booking ID; excluding them would change the base.
+- Missing values: company 94.31%, agent 13.69%, city 0.41%, children 0.003%.
+- 1,350 impossible calendar dates (e.g. 30 February): the model uses **Month** and **Year** dimensions, not a day-level date table.
+- `en-US` parsing fixes ADR: without it, `92.43` reads as `9243` and revenue inflates to 1.44B.
 
-  - Implement dynamic pricing strategies that account for lead time, with different deposit requirements based on booking window
-  - For bookings with longer lead times (8+ months), consider implementing non-refundable or partially refundable policies with appropriate discounts
-  - Develop targeted marketing campaigns for different customer segments based on their typical booking timeframes
-  - For city hotels, which face consistently higher cancellation rates, consider more aggressive overbooking strategies for bookings with extended lead times
+![Data & Method](Assets/powerbi/06-data-method.png)
 
-## Cross-Task Analysis and Business Recommendations
+## What the pages add up to
 
-Combining insights from all four analyses reveals several overarching patterns:
+1. **The leak is structural.** 37.3% of bookings cancel, and 39.2% of estimated room value is at risk. This is not a rounding error; it is a revenue-management problem.
+2. **City Hotel is the epicentre.** 41.9% vs 28.0% at Resort. The gap holds across stay lengths and lead times.
+3. **Lead time is the clearest lever.** Short-notice bookings cancel at 18.8%; 11–13 month bookings at 67.6%. A deposit or cancellation tier tied to the booking window is the most direct intervention.
+4. **Long stays are high-risk but rare.** 429 bookings of 15+ nights; City Hotel reaches 77.0%. Small sample, strong signal, separate treatment.
+5. **Segment and behaviour matter.** Groups, zero-request bookings and personal bookings carry the risk; direct bookings and repeat guests are safer.
+6. **Seasonality sets the operating rhythm.** July is the demand peak; August is the cancellation peak; March is the trough. Staffing, pricing and campaign timing should follow that shape.
 
-1. **City vs. Resort Hotel Dynamics**: City hotels consistently show higher booking volumes but also significantly higher cancellation rates. This suggests different customer segments with distinct behavior patterns—likely business travelers vs. leisure travelers.
-2. **Interplay of Time Factors**: Both lead time and stay duration strongly impact cancellation rates, with longer values in either dimension increasing cancellation risk. These factors likely compound each other.
-3. **Seasonal Considerations**: Peak booking seasons also present opportunities to optimize policies around lead time and stay duration to maximize revenue.
+## Recommendations
 
-Recommended Business Strategies:
+- **Move demand into the troughs.** Target January–March and September–October with weekend packages, local partnerships and corporate rates; protect capacity and service in July–August and November–December.
+- **Price the booking horizon, not just the room.** Require a deposit or offer a non-refundable tier for 8+ month lead times; keep short-notice bookings frictionless.
+- **Audit the Non Refund policy.** 99.4% cancellation on 14,587 bookings is not a normal customer behaviour pattern; investigate whether the policy, the data encoding or both are mislabelled.
+- **Treat Groups as a contract segment.** Stricter cancellation terms, milestone payments and group-specific forecasting.
+- **Grow Direct and repeat.** They cancel at roughly half the portfolio rate; loyalty and direct-booking incentives reduce both acquisition cost and cancellation risk.
+- **Incentivise long stays with safeguards.** The 15+ night segment is tiny but risky; use milestone deposits and proactive check-ins rather than blanket discounts.
+- **Align October pricing with demand.** ADR peaks after the July demand peak; test whether shoulder-season pricing can lift occupancy without giving away rate.
 
-- **Segmented Pricing Models**: Develop dynamic pricing strategies that account for hotel type, booking season, lead time, and stay duration simultaneously
-- **Targeted Marketing**: Create specialized marketing campaigns for each hotel type that emphasize their unique value propositions
-- **Policy Optimization**: Implement flexible cancellation policies for resort hotels to maintain their lower cancellation rates, while adopting more structured approaches for city hotels
-- **Revenue Management**: Use the seasonal booking patterns and cancellation probabilities to optimize overbooking strategies and maximize occupancy rates
-- **Customer Experience Enhancement**: For city hotels particularly, focus on improving the guest experience to address the higher cancellation rates that persist across all dimensions
+## Semantic model
 
-This comprehensive analysis provides a foundation for strategic decision-making in inventory management, marketing, pricing, and operational planning across different hotel types.
+Star schema with one booking-grain fact and seven business dimensions. `Month` and `Year` are explicit dimensions because the analysis is month-grain and the source contains impossible calendar dates.
+
+```mermaid
+erDiagram
+    Bookings }o--|| Month : arrival_month
+    Bookings }o--|| Year : arrival_year
+    Bookings }o--|| Hotel : hotel
+    Bookings }o--|| MarketSegment : market_segment
+    Bookings }o--|| CustomerType : customer_type
+    Bookings }o--|| DepositType : deposit_type
+    Bookings }o--|| StayBand : stay_band_key
+    Bookings }o--|| LeadBand : lead_band_key
+    Bookings {
+        int booking_id
+        int is_canceled
+        int lead_time
+        int stay_duration
+        double adr
+        double room_revenue
+    }
+    Month {
+        int MonthNumber
+        string Month
+    }
+    Year {
+        int Year
+        string YearLabel
+    }
+```
+
+- **Fact:** `Bookings` — 21 columns, 118,564 rows.
+- **Dimensions:** `Month`, `Year`, `Hotel`, `Market Segment`, `Customer Type`, `Deposit Type`, `Stay Band`, `Lead Band`.
+- **Appendix tables:** `Data Quality`, `Missing Values`.
+- **Measures:** 46 in `_Measures`, covering core, seasonality, stay, lead, segments and data quality.
+- **Relationships:** 8, all single-direction many-to-one.
+- **No auto date/time**; no `LocalDateTable_*` or `DateTableTemplate_*`.
+
+## Validation
+
+| Check | Expected | Result |
+|---|---:|---|
+| Bookings | 118,564 | ✅ |
+| Canceled | 44,176 | ✅ |
+| Cancellation rate | 37.2592% | ✅ |
+| Est. room revenue | 42,714,213.15 | ✅ |
+| Revenue at risk | 16,727,237.12 | ✅ |
+| ADR | 102.5247 | ✅ |
+| Average stay | 3.4448 | ✅ |
+| Average lead time | 104.5051 | ✅ |
+| 15+ night cancellation | 56.4103% | ✅ |
+| City 15+ cancellation | 76.9737% | ✅ |
+| Lead ≤1 month cancellation | 18.7694% | ✅ |
+| Lead 11–13 month cancellation | 67.6199% | ✅ |
+| Groups cancellation | 61.2095% | ✅ |
+| Direct cancellation | 15.5033% | ✅ |
+| Zero-request cancellation | 48.0250% | ✅ |
+| Repeat-guest cancellation | 15.6947% | ✅ |
+| Non Refund cancellation | 99.3624% | ✅ |
+
+- `powerbi-report-author validate` → 0 errors, 0 warnings.
+- 6 pages, 86 visuals, all with alt text.
+- Independent pandas oracle: `uv run python scripts/analysis/validate_metrics.py`.
+
+## Repository layout
+
+```
+hotel_business_pbi.pbip                 # Power BI project
+hotel_business_pbi.SemanticModel/       # TMDL star schema
+hotel_business_pbi.Report/              # PBIR pages, visuals, theme
+data/hotel_bookings_data.csv            # source data
+scripts/analysis/validate_metrics.py    # independent pandas oracle
+scripts/pbip/                           # deterministic PBIR generator
+Assets/powerbi/                         # six dashboard screenshots
+_brief/report-spec.md                   # locked design contract
+docs/superpowers/plans/                 # implementation plan
+```
+
+## Reproduce
+
+```powershell
+# 1. Open the project in Power BI Desktop
+Start-Process "hotel_business_pbi.pbip"
+
+# 2. Regenerate all pages from the design contract
+node scripts/pbip/build_report.mjs
+
+# 3. Validate the PBIR
+powerbi-report-author validate "hotel_business_pbi.Report"
+
+# 4. Reload the open Desktop report
+powerbi-report-author preview "hotel_business_pbi.Report" --host desktop --reload
+
+# 5. Re-run the independent data check
+uv run python scripts/analysis/validate_metrics.py
+```
+
+The report is a local PBIP; no Fabric publish is required.
+
+## Original bootcamp context
+
+This project began as a data-science bootcamp assignment with four tasks:
+
+1. Data cleansing and preprocessing.
+2. Monthly hotel booking analysis by hotel type.
+3. Impact of stay duration on cancellation rates.
+4. Impact of lead time on cancellation rates.
+
+The original notebooks and presentation files remain under `tasks/`. This dashboard rebuilds those analyses on a proper semantic model and adds the business framing, data-quality appendix and visual system the original deliverables did not have.

@@ -1,0 +1,17 @@
+table 'Deposit Type'
+
+	column 'Deposit Type'
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Deposit Type]
+
+	column 'Deposit Sort' = SWITCH('Deposit Type'[Deposit Type], "No Deposit", 1, "Non Refund", 2, "Refundable", 3, 4)
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+
+	partition 'Deposit Type' = calculated
+		mode: import
+		source = SELECTCOLUMNS(DISTINCT('Bookings'[deposit_type]), "Deposit Type", 'Bookings'[deposit_type])

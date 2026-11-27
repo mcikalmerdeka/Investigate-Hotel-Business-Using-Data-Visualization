@@ -1,0 +1,238 @@
+table _Measures
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	measure 'Bookings' = COUNTROWS('Bookings')
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure 'Canceled Bookings' = CALCULATE([Bookings], 'Bookings'[is_canceled] = 1)
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure 'Cancellation Rate' = DIVIDE([Canceled Bookings], [Bookings])
+		formatString: 0.0%
+		displayFolder: 1 Core
+
+	measure 'Realized Bookings' = [Bookings] - [Canceled Bookings]
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure 'Est. Room Revenue' = SUM('Bookings'[room_revenue])
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure 'Realized Revenue' = CALCULATE([Est. Room Revenue], 'Bookings'[is_canceled] = 0)
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure 'Revenue at Risk' = CALCULATE([Est. Room Revenue], 'Bookings'[is_canceled] = 1)
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure 'Revenue at Risk %' = DIVIDE([Revenue at Risk], [Est. Room Revenue])
+		formatString: 0.0%
+		displayFolder: 1 Core
+
+	measure 'ADR' = AVERAGE('Bookings'[adr])
+		formatString: #,##0.00
+		displayFolder: 1 Core
+
+	measure 'Avg Stay' = AVERAGE('Bookings'[stay_duration])
+		formatString: 0.0
+		displayFolder: 1 Core
+
+	measure 'Median Stay' = MEDIAN('Bookings'[stay_duration])
+		formatString: 0
+		displayFolder: 1 Core
+
+	measure 'Avg Lead Time' = AVERAGE('Bookings'[lead_time])
+		formatString: 0.0
+		displayFolder: 1 Core
+
+	measure 'Median Lead Time' = MEDIAN('Bookings'[lead_time])
+		formatString: 0
+		displayFolder: 1 Core
+
+	measure 'Avg Guests' = AVERAGE('Bookings'[total_guests])
+		formatString: 0.00
+		displayFolder: 1 Core
+
+	measure 'Avg Revenue at Risk per Canceled Booking' = DIVIDE([Revenue at Risk], [Canceled Bookings])
+		formatString: #,##0.00
+		displayFolder: 1 Core
+
+	measure 'Avg Bookings per Month' =
+			AVERAGEX(
+			    VALUES('Month'[Month Number]),
+			    DIVIDE([Bookings], DISTINCTCOUNT('Bookings'[arrival_year]))
+			)
+		formatString: #,##0
+		displayFolder: 2 Seasonality
+
+	measure 'City Avg Bookings per Month' = CALCULATE([Avg Bookings per Month], 'Hotel'[Hotel] = "City Hotel")
+		formatString: #,##0
+		displayFolder: 2 Seasonality
+
+	measure 'Resort Avg Bookings per Month' = CALCULATE([Avg Bookings per Month], 'Hotel'[Hotel] = "Resort Hotel")
+		formatString: #,##0
+		displayFolder: 2 Seasonality
+
+	measure 'Peak Month' =
+			VAR Monthly =
+			    ADDCOLUMNS(
+			        VALUES('Month'[Month]),
+			        "@Value", [Avg Bookings per Month]
+			    )
+			VAR TopMonth = TOPN(1, Monthly, [@Value], DESC)
+			RETURN MAXX(TopMonth, 'Month'[Month])
+		displayFolder: 2 Seasonality
+
+	measure 'Peak Avg Bookings' =
+			VAR Monthly =
+			    ADDCOLUMNS(
+			        VALUES('Month'[Month]),
+			        "@Value", [Avg Bookings per Month]
+			    )
+			VAR TopMonth = TOPN(1, Monthly, [@Value], DESC)
+			RETURN MAXX(TopMonth, [@Value])
+		formatString: #,##0
+		displayFolder: 2 Seasonality
+
+	measure 'Trough Month' =
+			VAR Monthly =
+			    ADDCOLUMNS(
+			        VALUES('Month'[Month]),
+			        "@Value", [Avg Bookings per Month]
+			    )
+			VAR LowMonth = TOPN(1, Monthly, [@Value], ASC)
+			RETURN MAXX(LowMonth, 'Month'[Month])
+		displayFolder: 2 Seasonality
+
+	measure 'Trough Avg Bookings' =
+			VAR Monthly =
+			    ADDCOLUMNS(
+			        VALUES('Month'[Month]),
+			        "@Value", [Avg Bookings per Month]
+			    )
+			VAR LowMonth = TOPN(1, Monthly, [@Value], ASC)
+			RETURN MAXX(LowMonth, [@Value])
+		formatString: #,##0
+		displayFolder: 2 Seasonality
+
+	measure 'Peak to Trough Multiple' = DIVIDE([Peak Avg Bookings], [Trough Avg Bookings])
+		formatString: 0.0"×"
+		displayFolder: 2 Seasonality
+
+	measure 'Peak Cancellation Month' =
+			VAR Monthly =
+			    ADDCOLUMNS(
+			        VALUES('Month'[Month]),
+			        "@Value", [Cancellation Rate]
+			    )
+			VAR TopMonth = TOPN(1, Monthly, [@Value], DESC)
+			RETURN MAXX(TopMonth, 'Month'[Month])
+		displayFolder: 2 Seasonality
+
+	measure 'Peak Cancellation Rate' =
+			VAR Monthly =
+			    ADDCOLUMNS(
+			        VALUES('Month'[Month]),
+			        "@Value", [Cancellation Rate]
+			    )
+			VAR TopMonth = TOPN(1, Monthly, [@Value], DESC)
+			RETURN MAXX(TopMonth, [@Value])
+		formatString: 0.0%
+		displayFolder: 2 Seasonality
+
+	measure 'Share Stays 15+ Nights' = DIVIDE(CALCULATE([Bookings], 'Bookings'[stay_duration] >= 15), [Bookings])
+		formatString: 0.0%
+		displayFolder: 3 Stay
+
+	measure 'Long Stay Cancellation Rate' = CALCULATE([Cancellation Rate], 'Bookings'[stay_duration] >= 15)
+		formatString: 0.0%
+		displayFolder: 3 Stay
+
+	measure 'City Long Stay Cancellation Rate' = CALCULATE([Cancellation Rate], 'Bookings'[stay_duration] >= 15, 'Hotel'[Hotel] = "City Hotel")
+		formatString: 0.0%
+		displayFolder: 3 Stay
+
+	measure 'Share Booked Within 30 Days' = DIVIDE(CALCULATE([Bookings], 'Bookings'[lead_time] <= 30), [Bookings])
+		formatString: 0.0%
+		displayFolder: 4 Lead
+
+	measure 'Lead <=1 Month Cancellation Rate' = CALCULATE([Cancellation Rate], 'Lead Band'[Lead Band] = "≤ 1 month")
+		formatString: 0.0%
+		displayFolder: 4 Lead
+
+	measure 'Lead 11-13 Cancellation Rate' = CALCULATE([Cancellation Rate], 'Lead Band'[Lead Band] = "11–13 months")
+		formatString: 0.0%
+		displayFolder: 4 Lead
+
+	measure 'Groups Cancellation Rate' = CALCULATE([Cancellation Rate], 'Market Segment'[Market Segment] = "Groups")
+		formatString: 0.0%
+		displayFolder: 5 Segments
+
+	measure 'Direct Cancellation Rate' = CALCULATE([Cancellation Rate], 'Market Segment'[Market Segment] = "Direct")
+		formatString: 0.0%
+		displayFolder: 5 Segments
+
+	measure 'Zero Request Cancellation Rate' = CALCULATE([Cancellation Rate], 'Bookings'[total_of_special_requests] = 0)
+		formatString: 0.0%
+		displayFolder: 5 Segments
+
+	measure 'Repeat Guest Cancellation Rate' = CALCULATE([Cancellation Rate], 'Bookings'[is_repeated_guest] = 1)
+		formatString: 0.0%
+		displayFolder: 5 Segments
+
+	measure 'Non Refund Cancellation Rate' = CALCULATE([Cancellation Rate], 'Deposit Type'[Deposit Type] = "Non Refund")
+		formatString: 0.0%
+		displayFolder: 5 Segments
+
+	measure 'City Cancellation Rate' = CALCULATE([Cancellation Rate], 'Hotel'[Hotel] = "City Hotel")
+		formatString: 0.0%
+		displayFolder: 5 Segments
+
+	measure 'Resort Cancellation Rate' = CALCULATE([Cancellation Rate], 'Hotel'[Hotel] = "Resort Hotel")
+		formatString: 0.0%
+		displayFolder: 5 Segments
+
+	measure 'Segment Share of Bookings' = DIVIDE([Bookings], CALCULATE([Bookings], ALLSELECTED('Market Segment')))
+		formatString: 0.0%
+		displayFolder: 5 Segments
+
+	measure 'Segment Revenue at Risk Share' = DIVIDE([Revenue at Risk], CALCULATE([Revenue at Risk], ALLSELECTED('Market Segment')))
+		formatString: 0.0%
+		displayFolder: 5 Segments
+
+	measure 'Months Covered' = DISTINCTCOUNT('Bookings'[arrival_month])
+		formatString: 0
+		displayFolder: 6 Data Quality
+
+	measure 'Raw Rows' = CALCULATE(SUM('Data Quality'[Value]), 'Data Quality'[Metric] = "Raw rows")
+		formatString: #,##0
+		displayFolder: 6 Data Quality
+
+	measure 'Clean Bookings' = COUNTROWS('Bookings')
+		formatString: #,##0
+		displayFolder: 6 Data Quality
+
+	measure 'Rows Excluded' = [Raw Rows] - [Clean Bookings]
+		formatString: #,##0
+		displayFolder: 6 Data Quality
+
+	measure 'Duplicate Rows' = CALCULATE(SUM('Data Quality'[Value]), 'Data Quality'[Metric] = "Duplicate rows retained")
+		formatString: #,##0
+		displayFolder: 6 Data Quality
+
+	measure 'Source Columns' = CALCULATE(SUM('Data Quality'[Value]), 'Data Quality'[Metric] = "Source columns")
+		formatString: 0
+		displayFolder: 6 Data Quality
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})

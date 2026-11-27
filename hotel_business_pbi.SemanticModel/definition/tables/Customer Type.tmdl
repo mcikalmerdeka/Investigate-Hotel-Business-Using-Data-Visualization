@@ -1,0 +1,17 @@
+table 'Customer Type'
+
+	column 'Customer Type'
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Customer Type]
+
+	column 'Customer Type Sort' = SWITCH('Customer Type'[Customer Type], "Personal", 1, "Family", 2, "Contract", 3, "Bussiness", 4, 5)
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+
+	partition 'Customer Type' = calculated
+		mode: import
+		source = SELECTCOLUMNS(DISTINCT('Bookings'[customer_type]), "Customer Type", 'Bookings'[customer_type])

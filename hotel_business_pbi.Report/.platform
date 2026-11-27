@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "hotel_business_pbi"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4ce169e2-0588-46c2-97d2-46de9883ef26"
+  }
+}

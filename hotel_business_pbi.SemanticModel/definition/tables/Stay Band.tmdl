@@ -1,0 +1,28 @@
+table 'Stay Band'
+
+	column 'Stay Band Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Stay Band Key]
+
+	column 'Stay Band'
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Stay Band]
+		sortByColumn: 'Stay Band Sort'
+
+	column 'Stay Band Sort'
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Stay Band Sort]
+
+	partition 'Stay Band' = calculated
+		mode: import
+		source = DATATABLE("Stay Band Key", INTEGER, "Stay Band", STRING, "Stay Band Sort", INTEGER, {{1, "≤ 7 nights", 1}, {2, "8–14 nights", 2}, {3, "15–21 nights", 3}, {4, "22+ nights", 4}})

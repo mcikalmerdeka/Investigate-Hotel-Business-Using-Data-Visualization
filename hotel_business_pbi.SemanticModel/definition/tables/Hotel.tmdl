@@ -1,0 +1,17 @@
+table Hotel
+
+	column Hotel
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Hotel]
+
+	column 'Hotel Sort' = SWITCH('Hotel'[Hotel], "City Hotel", 1, "Resort Hotel", 2, 3)
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+
+	partition Hotel = calculated
+		mode: import
+		source = SELECTCOLUMNS(DISTINCT('Bookings'[hotel]), "Hotel", 'Bookings'[hotel])

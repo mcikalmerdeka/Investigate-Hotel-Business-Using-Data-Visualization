@@ -1,0 +1,202 @@
+table Bookings
+
+	column booking_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: booking_id
+
+	column hotel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: hotel
+
+	column arrival_year
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: arrival_year
+
+	column arrival_month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: arrival_month
+
+	column is_canceled
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_canceled
+
+	column booking_count
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: sum
+		sourceColumn: booking_count
+
+	column lead_time
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: lead_time
+
+	column stay_duration
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: stay_duration
+
+	column total_guests
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: total_guests
+
+	column adr
+		dataType: double
+		formatString: #,##0.00
+		summarizeBy: none
+		sourceColumn: adr
+
+	column room_revenue
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: room_revenue
+
+	column market_segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: market_segment
+
+	column customer_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_type
+
+	column deposit_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: deposit_type
+
+	column is_repeated_guest
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_repeated_guest
+
+	column previous_cancellations
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: previous_cancellations
+
+	column booking_changes
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: booking_changes
+
+	column days_in_waiting_list
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: days_in_waiting_list
+
+	column total_of_special_requests
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: total_of_special_requests
+
+	column required_car_parking_spaces
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: required_car_parking_spaces
+
+	column stay_band_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: stay_band_key
+
+	column lead_band_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: lead_band_key
+
+	column 'Special Requests Band' = SWITCH(TRUE(), 'Bookings'[total_of_special_requests] = 0, "0", 'Bookings'[total_of_special_requests] = 1, "1", 'Bookings'[total_of_special_requests] = 2, "2", "3+")
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Special Requests Band Sort'
+
+	column 'Special Requests Band Sort' = MIN('Bookings'[total_of_special_requests], 3)
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+
+	partition Bookings = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("E:\Personal Projects\Investigate Hotel Business Using Data Visualization\data\hotel_bookings_data.csv"), [Delimiter = ",", Columns = 29, Encoding = 1252, QuoteStyle = QuoteStyle.None]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"hotel", type text}, {"is_canceled", Int64.Type}, {"lead_time", Int64.Type},
+				        {"arrival_date_year", Int64.Type}, {"arrival_date_month", type text},
+				        {"arrival_date_week_number", Int64.Type}, {"arrival_date_day_of_month", Int64.Type},
+				        {"stays_in_weekend_nights", Int64.Type}, {"stays_in_weekdays_nights", Int64.Type},
+				        {"adults", Int64.Type}, {"children", type number}, {"babies", Int64.Type},
+				        {"meal", type text}, {"city", type text}, {"market_segment", type text},
+				        {"distribution_channel", type text}, {"is_repeated_guest", Int64.Type},
+				        {"previous_cancellations", Int64.Type}, {"previous_bookings_not_canceled", Int64.Type},
+				        {"booking_changes", Int64.Type}, {"deposit_type", type text}, {"agent", type number},
+				        {"company", type number}, {"days_in_waiting_list", Int64.Type}, {"customer_type", type text},
+				        {"adr", type number}, {"required_car_parking_spaces", Int64.Type},
+				        {"total_of_special_requests", Int64.Type}, {"reservation_status", type text}
+				    }, "en-US"),
+				    FilledCompany = Table.ReplaceValue(Typed, null, 0, Replacer.ReplaceValue, {"company"}),
+				    FilledAgent = Table.ReplaceValue(FilledCompany, null, 0, Replacer.ReplaceValue, {"agent"}),
+				    FilledChildren = Table.ReplaceValue(FilledAgent, null, 0, Replacer.ReplaceValue, {"children"}),
+				    FilledCity = Table.ReplaceValue(FilledChildren, null, "Kota Denpasar", Replacer.ReplaceValue, {"city"}),
+				    ReplacedMeal = Table.ReplaceValue(FilledCity, "Undefined", "No Meal", Replacer.ReplaceText, {"meal"}),
+				    ReplacedSegment = Table.ReplaceValue(ReplacedMeal, "Undefined", "Groups", Replacer.ReplaceText, {"market_segment"}),
+				    ReplacedChannel = Table.ReplaceValue(ReplacedSegment, "Undefined", "TA/TO", Replacer.ReplaceText, {"distribution_channel"}),
+				    ChangedTypes = Table.TransformColumnTypes(ReplacedChannel, {{"children", Int64.Type}, {"agent", Int64.Type}, {"company", Int64.Type}}),
+				    AddedGuests = Table.AddColumn(ChangedTypes, "total_guests", each [adults] + [children] + [babies], Int64.Type),
+				    AddedStay = Table.AddColumn(AddedGuests, "stay_duration", each [stays_in_weekend_nights] + [stays_in_weekdays_nights], Int64.Type),
+				    AddedMonth = Table.AddColumn(AddedStay, "arrival_month", each [arrival_date_month], type text),
+				    AddedRevenue = Table.AddColumn(AddedMonth, "room_revenue", each [adr] * [stay_duration], type number),
+				    AddedYear = Table.AddColumn(AddedRevenue, "arrival_year", each [arrival_date_year], Int64.Type),
+				    AddedCount = Table.AddColumn(AddedYear, "booking_count", each 1, Int64.Type),
+				    Filtered = Table.SelectRows(AddedCount, each [total_guests] > 0 and [stay_duration] > 0 and [adr] >= 0),
+				    AddedId = Table.AddIndexColumn(Filtered, "booking_id", 1, 1, Int64.Type),
+				    AddedStayKey = Table.AddColumn(AddedId, "stay_band_key", each if [stay_duration] <= 7 then 1 else if [stay_duration] <= 14 then 2 else if [stay_duration] <= 21 then 3 else 4, Int64.Type),
+				    AddedLeadKey = Table.AddColumn(AddedStayKey, "lead_band_key", each if [lead_time] <= 30 then 1 else if [lead_time] <= 120 then 2 else if [lead_time] <= 210 then 3 else if [lead_time] <= 300 then 4 else if [lead_time] <= 390 then 5 else 6, Int64.Type),
+				    Selected = Table.SelectColumns(AddedLeadKey, {"booking_id", "hotel", "arrival_year", "arrival_month", "is_canceled", "booking_count", "lead_time", "stay_duration", "total_guests", "adr", "room_revenue", "market_segment", "customer_type", "deposit_type", "is_repeated_guest", "previous_cancellations", "booking_changes", "days_in_waiting_list", "total_of_special_requests", "required_car_parking_spaces", "stay_band_key", "lead_band_key"}),
+				    FinalTypes = Table.TransformColumnTypes(Selected, {
+				        {"booking_id", Int64.Type}, {"hotel", type text}, {"arrival_month", type text},
+				        {"arrival_year", Int64.Type}, {"is_canceled", Int64.Type}, {"booking_count", Int64.Type}, {"lead_time", Int64.Type},
+				        {"stay_duration", Int64.Type}, {"total_guests", Int64.Type}, {"adr", type number},
+				        {"room_revenue", type number}, {"market_segment", type text}, {"customer_type", type text},
+				        {"deposit_type", type text}, {"is_repeated_guest", Int64.Type},
+				        {"previous_cancellations", Int64.Type}, {"booking_changes", Int64.Type},
+				        {"days_in_waiting_list", Int64.Type}, {"total_of_special_requests", Int64.Type},
+				        {"required_car_parking_spaces", Int64.Type}, {"stay_band_key", Int64.Type},
+				        {"lead_band_key", Int64.Type}
+				    }, "en-US")
+				in
+				    FinalTypes
+
+	annotation PBI_ResultType = Table
