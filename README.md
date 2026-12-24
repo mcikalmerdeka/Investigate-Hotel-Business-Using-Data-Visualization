@@ -1,5 +1,7 @@
 # Midnight Resort — Hotel Business Performance
 
+![Hotel Business Performance](Assets/Project%20Header.jpg)
+
 A six-page Power BI dashboard that turns a bootcamp hotel-booking analysis into a decision-oriented story about demand seasonality and the cancellation leak.
 
 ![Overview](Assets/powerbi/01-overview.png)
